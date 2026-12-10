@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DiffIB, a differentiable immersed boundary framework for inverse design in bidirectional fluid–structure interaction.">
+  <title>DiffIB | AAAI 2027</title>
+  <link rel="stylesheet" href="site.css?v=4">
+</head>
+<body id="top">
+  <a class="skip-link" href="#abstract">Skip to content</a>
+  <header class="masthead">
+    <nav class="wrap navigation" aria-label="Main navigation">
+      <a class="wordmark" href="#top">DiffIB</a>
+      <div class="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#experiments">Experiments</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="paper-title">
+      <div class="wrap">
+        <div class="hero-copy">
+          <p class="eyebrow conference">AAAI 2027</p>
+          <h1 id="paper-title">DiffIB: Differentiable Immersed Boundary Simulation for Bidirectional Fluid-Structure Inverse Design</h1>
+          <div class="credits">
+            <ul class="authors" aria-label="Authors">
+              <li>Zhijun Wang<sup>1</sup></li>
+              <li>Youshuai Cai<sup>1</sup></li>
+              <li>Jianyang Zhang<sup>1</sup></li>
+              <li>Yan Gao<sup>1<span aria-label="corresponding author">*</span></sup></li>
+              <li>Chen Li<sup>2<span aria-label="corresponding author">*</span></sup></li>
+              <li>Gaoqi He<sup>1</sup></li>
+              <li>Changbo Wang<sup>1</sup></li>
+            </ul>
+            <ul class="affiliations" aria-label="Affiliations">
+              <li><sup>1</sup> School of Computer Science and Technology, East China Normal University</li>
+              <li><sup>2</sup> School of Computer Science and Engineering, Tianjin University of Technology</li>
+            </ul>
+          </div>
+          <div class="hero-actions">
+            <a class="button" href="https://github.com/wangzhijun0117/DiffIB">Code on GitHub</a>
+            <a class="button" href="#extended-version">Extended version</a>
+          </div>
+          <p id="extended-version" class="extended-version-note" tabindex="-1">The extended version will be available on arXiv.</p>
+        </div>
+      </div>
+      <figure class="teaser">
+        <img src="diffib-teaser.png" width="4040" height="1334" fetchpriority="high" alt="Five DiffIB simulations showing underwater localization, impact stiffness inference, duck drift, cow locomotion, and density inference.">
+      </figure>
+    </section>
+
+    <section id="abstract" class="wrap abstract section-intro" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <p>Bidirectional fluid-structure interaction with deformable elastic bodies is fundamental to many engineering and biomimetic applications. However, inverse design remains challenging because gradients must be propagated consistently through heterogeneous fluid and solid representations and their tightly coupled dynamics. We present DiffIB, a differentiable immersed boundary framework built on a PIC/FLIP incompressible fluid solver, where fluids and elastic solids are coupled through a shared Eulerian representation. By processing fluid and solid particles through the same transfer and pressure-projection operators, DiffIB enables consistent analytical differentiation across their bidirectional coupling. Hessian reuse in the elastic solver and gradient transfer between solid particles and subspace coordinates further improve computational efficiency. DiffIB supports inverse design of object positions, material density, elastic stiffness, and control signals across diverse coupled simulation tasks. Experiments demonstrate stable gradient propagation and effective optimization across underwater object localization from surface observations, density and stiffness inference, targeted drift, and locomotion control.</p>
+    </section>
+
+    <section id="pipeline" class="pipeline" aria-labelledby="pipeline-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2 id="pipeline-title">Pipeline</h2>
+          <p>The forward pass takes design variables such as position, density, stiffness, and control signals and simulates their effects by coupling subspace ARAP elasticity with PIC/FLIP fluid dynamics on a shared grid. The backward pass propagates the task loss through the fluid operators and elastic mappings to compute gradients for the next design update.</p>
+        </div>
+        <a class="pipeline-image" href="diffib-pipeline.png" aria-label="Open the full-size DiffIB pipeline diagram">
+          <img src="diffib-pipeline.png" width="5245" height="2280" loading="lazy" alt="Closed inverse design loop connecting the design variables, forward simulation, outputs, task loss, and gradient calculation.">
+        </a>
+      </div>
+    </section>
+
+    <section id="experiments" class="experiments" aria-labelledby="experiments-title">
+      <div class="wrap">
+        <h2 id="experiments-title">Experiments</h2>
+        <section class="experiment" id="localization" aria-labelledby="localization-title">
+          <h3 class="experiment-title" id="localization-title">Underwater Object Localization</h3>
+          <p class="experiment-description">Locate a hidden rigid object at (x, z) = (2.5, 2.5) on the tank bottom from water-surface observations.</p>
+          <div class="clips" style="--clip-aspect-ratio: 1">
+            <figure class="clip">
+              <img class="clip-media" src="videos/1.png" loading="lazy" alt="Initial tank layout, with the target in red and the starting position in yellow.">
+              <figcaption class="clip-caption" id="localization-clip-1">
+                <span class="clip-label">(a) Initial</span>
+                <span class="clip-parameter">(x, z) = (1.5, 1.5)</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/1-1.jpg" aria-labelledby="localization-clip-2">
+                <source src="videos/1-1.mp4" type="video/mp4">
+                <a href="videos/1-1.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="localization-clip-2">
+                <span class="clip-label">(b) DiffIB</span>
+                <span class="clip-parameter">(x, z) = (2.62, 2.59)</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/1-2.jpg" aria-labelledby="localization-clip-3">
+                <source src="videos/1-2.mp4" type="video/mp4">
+                <a href="videos/1-2.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="localization-clip-3">
+                <span class="clip-label">(c) CMA-ES</span>
+                <span class="clip-parameter">(x, z) = (1.40, 1.81)</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/1-3.jpg" aria-labelledby="localization-clip-4">
+                <source src="videos/1-3.mp4" type="video/mp4">
+                <a href="videos/1-3.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="localization-clip-4">
+                <span class="clip-label">(d) Boids</span>
+                <span class="clip-parameter">(x, z) = (1.58, 1.64)</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="experiment" id="density" aria-labelledby="density-title">
+          <h3 class="experiment-title" id="density-title">Density Inference from Water Response</h3>
+          <p class="experiment-description">Recover the density of an elastic Armadillo from its sinking motion.</p>
+          <div class="clips" style="--clip-aspect-ratio: 1">
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/2-1.jpg" aria-labelledby="density-clip-1">
+                <source src="videos/2-1.mp4" type="video/mp4">
+                <a href="videos/2-1.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="density-clip-1">
+                <span class="clip-label">(a) Initial</span>
+                <span class="clip-parameter">ρₛ = 3.0</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/2-2.jpg" aria-labelledby="density-clip-2">
+                <source src="videos/2-2.mp4" type="video/mp4">
+                <a href="videos/2-2.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="density-clip-2">
+                <span class="clip-label">(b) Target</span>
+                <span class="clip-parameter">ρₛ = 0.5</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/2-3.jpg" aria-labelledby="density-clip-3">
+                <source src="videos/2-3.mp4" type="video/mp4">
+                <a href="videos/2-3.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="density-clip-3">
+                <span class="clip-label">(c) DiffIB</span>
+                <span class="clip-parameter">ρₛ = 0.4950</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/2-4.jpg" aria-labelledby="density-clip-4">
+                <source src="videos/2-4.mp4" type="video/mp4">
+                <a href="videos/2-4.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="density-clip-4">
+                <span class="clip-label">(d) Boids</span>
+                <span class="clip-parameter">ρₛ = 1.5287</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="experiment" id="stiffness" aria-labelledby="stiffness-title">
+          <h3 class="experiment-title" id="stiffness-title">Stiffness Inference from Impact Deformation</h3>
+          <p class="experiment-description">Estimate the ARAP stiffness weight from deformation during impact with water and ground.</p>
+          <div class="clips" style="--clip-aspect-ratio: 1">
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/3-1.jpg" aria-labelledby="stiffness-clip-1">
+                <source src="videos/3-1.mp4" type="video/mp4">
+                <a href="videos/3-1.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="stiffness-clip-1">
+                <span class="clip-label">(a) Initial</span>
+                <span class="clip-parameter">w = 300,000</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/3-2.jpg" aria-labelledby="stiffness-clip-2">
+                <source src="videos/3-2.mp4" type="video/mp4">
+                <a href="videos/3-2.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="stiffness-clip-2">
+                <span class="clip-label">(b) Target</span>
+                <span class="clip-parameter">w = 125,000</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/3-3.jpg" aria-labelledby="stiffness-clip-3">
+                <source src="videos/3-3.mp4" type="video/mp4">
+                <a href="videos/3-3.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="stiffness-clip-3">
+                <span class="clip-label">(c) DiffIB</span>
+                <span class="clip-parameter">w = 126,210</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/3-4.jpg" aria-labelledby="stiffness-clip-4">
+                <source src="videos/3-4.mp4" type="video/mp4">
+                <a href="videos/3-4.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="stiffness-clip-4">
+                <span class="clip-label">(d) Boids</span>
+                <span class="clip-parameter">w = 170,650</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="experiment" id="drift" aria-labelledby="drift-title">
+          <h3 class="experiment-title" id="drift-title">Targeted Drift Optimization</h3>
+          <p class="experiment-description">Optimize the launch position of an elastic duck carried by a water stream toward a pool target.</p>
+          <div class="clips" style="--clip-aspect-ratio: 16 / 9">
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/4-1.jpg" aria-labelledby="drift-clip-1">
+                <source src="videos/4-1.mp4" type="video/mp4">
+                <a href="videos/4-1.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="drift-clip-1">
+                <span class="clip-label">(a) Initial</span>
+                <span class="clip-parameter">Offset = (0.4, 0.6, 0.2)</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/4-2.jpg" aria-labelledby="drift-clip-2">
+                <source src="videos/4-2.mp4" type="video/mp4">
+                <a href="videos/4-2.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="drift-clip-2">
+                <span class="clip-label">(b) DiffIB</span>
+                <span class="clip-parameter">Offset ≈ (0.2, 0.2, 0.1)</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/4-3.jpg" aria-labelledby="drift-clip-3">
+                <source src="videos/4-3.mp4" type="video/mp4">
+                <a href="videos/4-3.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="drift-clip-3">
+                <span class="clip-label">(c) CMA-ES</span>
+                <span class="clip-parameter">Offset ≈ (0.6, 0.5, −0.1)</span>
+              </figcaption>
+            </figure>
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/4-4.jpg" aria-labelledby="drift-clip-4">
+                <source src="videos/4-4.mp4" type="video/mp4">
+                <a href="videos/4-4.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="drift-clip-4">
+                <span class="clip-label">(d) 1+1 ES</span>
+                <span class="clip-parameter">Offset ≈ (0.5, 0.5, 0.1)</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="experiment" id="locomotion" aria-labelledby="locomotion-title">
+          <h3 class="experiment-title" id="locomotion-title">Locomotion Control via Muscle Actuation</h3>
+          <p class="experiment-description">Optimize three muscle control signals for a deformable cow walking in water.</p>
+          <div class="clips" style="--clip-aspect-ratio: 8 / 5">
+            <figure class="clip">
+              <video class="clip-media" controls playsinline preload="metadata" poster="videos/5.jpg" aria-labelledby="locomotion-clip-1">
+                <source src="videos/5.mp4" type="video/mp4">
+                <a href="videos/5.mp4">Open video</a>
+              </video>
+              <figcaption class="clip-caption" id="locomotion-clip-1">
+                <span class="clip-label">Initial vs. DiffIB</span>
+                <span class="clip-parameter">Gray: initial · Yellow: optimized</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="conclusion" class="wrap conclusion section-intro" aria-labelledby="conclusion-title">
+      <h2 id="conclusion-title">Conclusion</h2>
+      <p>DiffIB differentiates bidirectional fluid-structure interaction by coupling PIC/FLIP fluids and subspace ARAP solids on a shared immersed boundary grid. Experiments demonstrate inverse design of positions, material density, stiffness, and controls, with finite-difference checks and timing studies supporting gradient consistency and efficiency. Future work includes more turbulent flows, fracture, and longer-horizon control.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><strong>DiffIB</strong> <span>AAAI 2027</span></p>
+    </div>
+  </footer>
+</body>
+</html>
