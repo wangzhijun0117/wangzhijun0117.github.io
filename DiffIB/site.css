@@ -149,7 +149,12 @@ h1 {
   text-decoration: none;
 }
 
-.button:hover { border-color: #aaa; background: var(--surface); }
+a.button:hover { border-color: #aaa; background: var(--surface); }
+
+.button-pending {
+  color: var(--secondary);
+  background: var(--surface);
+}
 
 .extended-version-note {
   display: none;
